@@ -159,6 +159,107 @@ journalForm.addEventListener('submit',event => {
 });
 renderJournal();
 
+
+const notesForm = document.getElementById('notes-form');
+const notesTitle = document.getElementById('notes-title');
+const notesBody = document.getElementById('notes-body');
+const notesList = document.getElementById('notes-list');
+const notesCount = document.getElementById('notes-count');
+const notesStatus = document.getElementById('notes-form-status');
+const notesCancel = document.getElementById('notes-cancel');
+const notesSave = document.getElementById('notes-save');
+let noteItems = [];
+let editingNoteId = null;
+try { noteItems = JSON.parse(localStorage.getItem('flowed-notes') || '[]'); if (!Array.isArray(noteItems)) noteItems = []; } catch { noteItems = []; }
+function saveNotes() { localStorage.setItem('flowed-notes', JSON.stringify(noteItems)); }
+function resetNoteEditor() {
+  editingNoteId = null;
+  notesForm.reset();
+  notesSave.textContent = 'Save note';
+  notesCancel.hidden = true;
+  notesStatus.textContent = 'Notes are saved on this device.';
+}
+function renderNotes() {
+  notesList.replaceChildren();
+  notesCount.textContent = noteItems.length + (noteItems.length === 1 ? ' note' : ' notes');
+  if (!noteItems.length) {
+    const empty = document.createElement('p');
+    empty.className = 'notes-empty';
+    empty.textContent = 'Your saved notes will appear here.';
+    notesList.append(empty);
+    return;
+  }
+  noteItems.forEach(noteItem => {
+    const card = document.createElement('article');
+    card.className = 'saved-note';
+    const head = document.createElement('div');
+    head.className = 'saved-note-head';
+    const info = document.createElement('div');
+    const title = document.createElement('h4');
+    title.textContent = noteItem.title;
+    const date = document.createElement('time');
+    date.textContent = noteItem.date;
+    info.append(title, date);
+    const actions = document.createElement('div');
+    actions.className = 'saved-note-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.textContent = 'Edit';
+    edit.addEventListener('click', () => {
+      editingNoteId = noteItem.id;
+      notesTitle.value = noteItem.title;
+      notesBody.value = noteItem.body;
+      notesSave.textContent = 'Update note';
+      notesCancel.hidden = false;
+      notesStatus.textContent = 'Editing this note.';
+      notesTitle.focus();
+      notesForm.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label', 'Delete note ' + noteItem.title);
+    remove.addEventListener('click', () => {
+      noteItems = noteItems.filter(item => item.id !== noteItem.id);
+      saveNotes();
+      if (editingNoteId === noteItem.id) resetNoteEditor();
+      renderNotes();
+    });
+    actions.append(edit, remove);
+    head.append(info, actions);
+    const body = document.createElement('p');
+    body.textContent = noteItem.body;
+    card.append(head, body);
+    notesList.append(card);
+  });
+}
+notesForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const title = notesTitle.value.trim();
+  const body = notesBody.value.trim();
+  if (!title || !body) return;
+  if (editingNoteId !== null) {
+    const existing = noteItems.find(item => item.id === editingNoteId);
+    if (existing) {
+      existing.title = title;
+      existing.body = body;
+      existing.date = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date());
+    }
+  } else {
+    noteItems.unshift({
+      id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+      title,
+      body,
+      date: new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date())
+    });
+  }
+  saveNotes();
+  renderNotes();
+  resetNoteEditor();
+});
+notesCancel.addEventListener('click', resetNoteEditor);
+renderNotes();
+
 const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',journal:'My Journal',lists:'Lists',calendar:'Calendar',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item === button));
@@ -166,19 +267,21 @@ document.querySelectorAll('.nav-item').forEach(button => button.addEventListener
   const isHome = page === 'home';
   const isTasks = page === 'tasks';
   const isJournal = page === 'journal';
+  const isNotes = page === 'notes';
   document.querySelector('.welcome-card').hidden = !isHome;
   document.querySelector('.section-heading').hidden = !isHome;
   document.querySelector('.dashboard-grid').hidden = !isHome;
   document.getElementById('tasks-page').hidden = !isTasks;
   document.getElementById('journal-page').hidden = !isJournal;
+  document.getElementById('notes-page').hidden = !isNotes;
   const notice = document.getElementById('coming-soon');
-  if (notice) notice.hidden = isHome || isTasks || isJournal;
+  if (notice) notice.hidden = isHome || isTasks || isJournal || isNotes;
   if (isHome) {
     document.getElementById('page-title').textContent = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
     return;
   }
   document.getElementById('page-title').textContent = pageTitles[page];
-  if (!isTasks && !isJournal) {
+  if (!isTasks && !isJournal && !isNotes) {
     let comingSoon = document.getElementById('coming-soon');
     if (!comingSoon) {
       comingSoon = document.createElement('div');
