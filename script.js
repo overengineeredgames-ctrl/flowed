@@ -15,21 +15,67 @@ document.getElementById('today-label').textContent = new Intl.DateTimeFormat(und
 const taskForm = document.getElementById('task-form');
 const taskInput = document.getElementById('task-input');
 const taskList = document.getElementById('task-list');
+const tasksPageForm = document.getElementById('tasks-page-form');
+const tasksPageInput = document.getElementById('tasks-page-input');
+const tasksPageList = document.getElementById('tasks-page-list');
 let tasks = [];
 try { tasks = JSON.parse(localStorage.getItem('flowed-tasks') || '[]'); } catch { tasks = []; }
-function renderTasks() {
-  taskList.replaceChildren();
+function saveTasks() { localStorage.setItem('flowed-tasks', JSON.stringify(tasks)); }
+function renderTaskList(list, showDelete) {
+  list.replaceChildren();
   if (!tasks.length) {
-    const empty = document.createElement('li'); empty.className='empty-state'; empty.textContent='Nothing on your list yet. Enjoy the breathing room.'; taskList.append(empty); return;
+    const empty = document.createElement('li');
+    empty.className = 'empty-state';
+    empty.textContent = 'Nothing on your list yet. Enjoy the breathing room.';
+    list.append(empty);
+    return;
   }
-  tasks.forEach((task,index) => {
-    const li=document.createElement('li'); if(task.done) li.classList.add('done');
-    const check=document.createElement('input'); check.type='checkbox'; check.checked=task.done; check.setAttribute('aria-label','Mark task complete'); check.addEventListener('change',()=>{tasks[index].done=check.checked;saveTasks();renderTasks();});
-    const label=document.createElement('span'); label.textContent=task.text; li.append(check,label); taskList.append(li);
+  tasks.forEach((task, index) => {
+    const li = document.createElement('li');
+    if (task.done) li.classList.add('done');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = task.done;
+    check.setAttribute('aria-label', 'Mark task complete');
+    check.addEventListener('change', () => {
+      tasks[index].done = check.checked;
+      saveTasks();
+      renderTasks();
+    });
+    const label = document.createElement('span');
+    label.className = 'task-label';
+    label.textContent = task.text;
+    li.append(check, label);
+    if (showDelete) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'task-delete';
+      remove.textContent = 'Delete';
+      remove.setAttribute('aria-label', 'Delete ' + task.text);
+      remove.addEventListener('click', () => {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      });
+      li.append(remove);
+    }
+    list.append(li);
   });
 }
-function saveTasks(){localStorage.setItem('flowed-tasks',JSON.stringify(tasks));}
-taskForm.addEventListener('submit',event=>{event.preventDefault();const value=taskInput.value.trim();if(!value)return;tasks.push({text:value,done:false});saveTasks();renderTasks();taskInput.value='';});
+function renderTasks() {
+  renderTaskList(taskList, false);
+  renderTaskList(tasksPageList, true);
+}
+function addTask(input) {
+  const value = input.value.trim();
+  if (!value) return;
+  tasks.push({text:value, done:false});
+  saveTasks();
+  renderTasks();
+  input.value = '';
+}
+taskForm.addEventListener('submit', event => { event.preventDefault(); addTask(taskInput); });
+tasksPageForm.addEventListener('submit', event => { event.preventDefault(); addTask(tasksPageInput); });
 renderTasks();
 
 const note=document.getElementById('quick-note');
@@ -37,17 +83,36 @@ note.value=localStorage.getItem('flowed-note')||'';
 note.addEventListener('input',()=>{localStorage.setItem('flowed-note',note.value);document.getElementById('note-status').textContent='Saved on this device';});
 
 const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',lists:'Lists',calendar:'Calendar',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
-document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item===button));
-  const page=button.dataset.page;
-  if(page==='home'){document.getElementById('page-title').textContent=hour<12?'Good morning.':hour<18?'Good afternoon.':'Good evening.';document.querySelector('.welcome-card').hidden=false;document.querySelector('.section-heading').hidden=false;document.querySelector('.dashboard-grid').hidden=false;return;}
-  document.getElementById('page-title').textContent=pageTitles[page];
-  document.querySelector('.welcome-card').hidden=true;document.querySelector('.section-heading').hidden=true;document.querySelector('.dashboard-grid').hidden=true;
-  const content=document.getElementById('page-content');
-  let notice=document.getElementById('coming-soon');
-  if(!notice){notice=document.createElement('div');notice.id='coming-soon';notice.className='panel';notice.style.marginTop='18px';content.insertBefore(notice,content.querySelector('footer'));}
-  notice.innerHTML='<span class="eyebrow">COMING IN A FUTURE UPDATE</span><h2 style="font-weight:400">We are making room for '+pageTitles[page]+'.</h2><p style="color:#999;font-size:13px">This section will grow as we build FLOWED together.</p>';
+document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item === button));
+  const page = button.dataset.page;
+  const isHome = page === 'home';
+  const isTasks = page === 'tasks';
+  document.querySelector('.welcome-card').hidden = !isHome;
+  document.querySelector('.section-heading').hidden = !isHome;
+  document.querySelector('.dashboard-grid').hidden = !isHome;
+  document.getElementById('tasks-page').hidden = !isTasks;
+  const notice = document.getElementById('coming-soon');
+  if (notice) notice.hidden = isHome || isTasks;
+  if (isHome) {
+    document.getElementById('page-title').textContent = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
+    return;
+  }
+  document.getElementById('page-title').textContent = pageTitles[page];
+  if (!isTasks) {
+    let comingSoon = document.getElementById('coming-soon');
+    if (!comingSoon) {
+      comingSoon = document.createElement('div');
+      comingSoon.id = 'coming-soon';
+      comingSoon.className = 'panel';
+      comingSoon.style.marginTop = '18px';
+      document.getElementById('page-content').insertBefore(comingSoon, document.querySelector('footer'));
+    }
+    comingSoon.hidden = false;
+    comingSoon.innerHTML = '<span class="eyebrow">COMING IN A FUTURE UPDATE</span><h2 style="font-weight:400">We are making room for ' + pageTitles[page] + '.</h2><p style="color:#999;font-size:13px">This section will grow as we build FLOWED together.</p>';
+  }
 }));
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('Offline support could not be enabled:',error)));
 }
