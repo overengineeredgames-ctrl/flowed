@@ -96,24 +96,89 @@ const note=document.getElementById('quick-note');
 note.value=localStorage.getItem('flowed-note')||'';
 note.addEventListener('input',()=>{localStorage.setItem('flowed-note',note.value);document.getElementById('note-status').textContent='Saved on this device';});
 
-const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',lists:'Lists',calendar:'Calendar',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
+const journalForm = document.getElementById('journal-form');
+const journalTitle = document.getElementById('journal-title');
+const journalBody = document.getElementById('journal-body');
+const journalEntries = document.getElementById('journal-entries');
+const journalCount = document.getElementById('journal-count');
+document.getElementById('journal-date').textContent = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
+let journalItems = [];
+try { journalItems = JSON.parse(localStorage.getItem('flowed-journal') || '[]'); } catch { journalItems = []; }
+function saveJournal() { localStorage.setItem('flowed-journal', JSON.stringify(journalItems)); }
+function renderJournal() {
+  journalEntries.replaceChildren();
+  journalCount.textContent = journalItems.length + (journalItems.length === 1 ? ' entry' : ' entries');
+  if (!journalItems.length) {
+    const empty = document.createElement('p');
+    empty.className = 'journal-empty';
+    empty.textContent = 'Your journal starts with your first entry.';
+    journalEntries.append(empty);
+    return;
+  }
+  journalItems.forEach((entry,index) => {
+    const card = document.createElement('article');
+    card.className = 'journal-entry';
+    const head = document.createElement('div');
+    head.className = 'journal-entry-head';
+    const info = document.createElement('div');
+    const title = document.createElement('h4');
+    title.textContent = entry.title;
+    const date = document.createElement('time');
+    date.textContent = entry.date;
+    info.append(title,date);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'journal-entry-delete';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label','Delete journal entry ' + entry.title);
+    remove.addEventListener('click',() => {
+      journalItems.splice(index,1);
+      saveJournal();
+      renderJournal();
+    });
+    head.append(info,remove);
+    const body = document.createElement('p');
+    body.textContent = entry.body;
+    card.append(head,body);
+    journalEntries.append(card);
+  });
+}
+journalForm.addEventListener('submit',event => {
+  event.preventDefault();
+  const title = journalTitle.value.trim();
+  const body = journalBody.value.trim();
+  if (!title || !body) return;
+  journalItems.unshift({
+    title,
+    body,
+    date: new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date())
+  });
+  saveJournal();
+  renderJournal();
+  journalForm.reset();
+});
+renderJournal();
+
+const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',journal:'My Journal',lists:'Lists',calendar:'Calendar',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item === button));
   const page = button.dataset.page;
   const isHome = page === 'home';
   const isTasks = page === 'tasks';
+  const isJournal = page === 'journal';
   document.querySelector('.welcome-card').hidden = !isHome;
   document.querySelector('.section-heading').hidden = !isHome;
   document.querySelector('.dashboard-grid').hidden = !isHome;
   document.getElementById('tasks-page').hidden = !isTasks;
+  document.getElementById('journal-page').hidden = !isJournal;
   const notice = document.getElementById('coming-soon');
-  if (notice) notice.hidden = isHome || isTasks;
+  if (notice) notice.hidden = isHome || isTasks || isJournal;
   if (isHome) {
     document.getElementById('page-title').textContent = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
     return;
   }
   document.getElementById('page-title').textContent = pageTitles[page];
-  if (!isTasks) {
+  if (!isTasks && !isJournal) {
     let comingSoon = document.getElementById('coming-soon');
     if (!comingSoon) {
       comingSoon = document.createElement('div');
