@@ -92,10 +92,6 @@ taskForm.addEventListener('submit', event => { event.preventDefault(); addTask(t
 tasksPageForm.addEventListener('submit', event => { event.preventDefault(); addTask(tasksPageInput); });
 renderTasks();
 
-const note=document.getElementById('quick-note');
-note.value=localStorage.getItem('flowed-note')||'';
-note.addEventListener('input',()=>{localStorage.setItem('flowed-note',note.value);document.getElementById('note-status').textContent='Saved on this device';});
-
 const journalForm = document.getElementById('journal-form');
 const journalTitle = document.getElementById('journal-title');
 const journalBody = document.getElementById('journal-body');
@@ -219,6 +215,26 @@ function renderNotes() {
       saveNotes();
       if (editingNoteId === noteItem.id) resetNoteEditor();
       renderNotes();
+
+const homeNoteForm = document.getElementById('home-note-form');
+const homeNoteTitle = document.getElementById('home-note-title');
+const homeNoteBody = document.getElementById('quick-note');
+homeNoteForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const title = homeNoteTitle.value.trim();
+  const body = homeNoteBody.value.trim();
+  if (!title || !body) return;
+  noteItems.unshift({
+    id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+    title,
+    body,
+    date: new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date())
+  });
+  saveNotes();
+  renderNotes();
+  homeNoteForm.reset();
+  document.getElementById('note-status').textContent = 'Note saved. Find it in the Notes tab.';
+});
     });
     row.append(open,date,remove);
     notesList.append(row);
