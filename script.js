@@ -3,7 +3,7 @@ const app = document.getElementById('app');
 window.setTimeout(() => {
   welcome.classList.add('fade-out');
   app.classList.remove('is-hidden');
-}, 2100);
+}, 1200);
 welcome.addEventListener('transitionend', () => welcome.remove(), { once: true });
 
 const now = new Date();
