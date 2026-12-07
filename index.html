@@ -26,6 +26,7 @@
         <button class="nav-item active" data-page="home"><span>⌂</span> Home</button>
         <button class="nav-item" data-page="tasks"><span>✓</span> Tasks</button>
         <button class="nav-item" data-page="notes"><span>▤</span> Notes</button>
+        <button class="nav-item" data-page="journal"><span>✎</span> My Journal</button>
         <button class="nav-item" data-page="lists"><span>☷</span> Lists</button>
         <button class="nav-item" data-page="calendar"><span>▦</span> Calendar</button>
       </nav>
@@ -56,6 +57,18 @@
           <article class="panel routine-panel"><div class="panel-head"><div><span class="eyebrow">MAKE SPACE FOR YOU</span><h3>Your flow</h3></div><span class="panel-icon">〰</span></div><div class="routine-row"><span>Water break</span><span class="routine-tag">Coming soon</span></div><div class="routine-row"><span>Rest & recharge</span><span class="routine-tag">Coming soon</span></div></article>
         </div>
         <section id="tasks-page" class="tasks-page" hidden><div class="tasks-page-intro"><span class="eyebrow">STAY ON TRACK</span><h2>Your tasks</h2><p>Add what you need to do, then check each item off as you finish.</p></div><form id="tasks-page-form" class="quick-form"><input id="tasks-page-input" aria-label="New task" placeholder="What needs to get done?" maxlength="100"><button type="submit" aria-label="Add task">+</button></form><ul id="tasks-page-list" class="task-list tasks-page-list"></ul></section>
+        <section id="journal-page" class="journal-page" hidden>
+          <div class="journal-intro"><span class="eyebrow">A SPACE JUST FOR YOU</span><h2>My Journal</h2><p>Take a moment, collect your thoughts, and write about your day.</p></div>
+          <form id="journal-form" class="journal-form">
+            <label for="journal-title">Entry title</label>
+            <input id="journal-title" maxlength="80" placeholder="Give this entry a title…" required>
+            <label for="journal-body">Your thoughts</label>
+            <textarea id="journal-body" rows="7" maxlength="5000" placeholder="What's on your mind today?" required></textarea>
+            <div class="journal-form-bottom"><span id="journal-date"></span><button type="submit">Save entry</button></div>
+          </form>
+          <div class="journal-entries-heading"><h3>Past entries</h3><span id="journal-count">0 entries</span></div>
+          <div id="journal-entries" class="journal-entries"><p class="journal-empty">Your journal starts with your first entry.</p></div>
+        </section>
         <footer>FLOWED <span>·</span> Find your rhythm.</footer>
       </section>
     </main>
