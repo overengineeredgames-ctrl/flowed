@@ -215,6 +215,11 @@ function renderNotes() {
       saveNotes();
       if (editingNoteId === noteItem.id) resetNoteEditor();
       renderNotes();
+    });
+    row.append(open,date,remove);
+    notesList.append(row);
+  });
+}
 
 const homeNoteForm = document.getElementById('home-note-form');
 const homeNoteTitle = document.getElementById('home-note-title');
@@ -235,11 +240,7 @@ homeNoteForm.addEventListener('submit', event => {
   homeNoteForm.reset();
   document.getElementById('note-status').textContent = 'Note saved. Find it in the Notes tab.';
 });
-    });
-    row.append(open,date,remove);
-    notesList.append(row);
-  });
-}
+
 notesForm.addEventListener('submit', event => {
   event.preventDefault();
   const title = notesTitle.value.trim();
