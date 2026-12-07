@@ -175,12 +175,13 @@ function saveNotes() { localStorage.setItem('flowed-notes', JSON.stringify(noteI
 function resetNoteEditor() {
   editingNoteId = null;
   notesForm.reset();
-  notesSave.textContent = 'Save note';
+  notesSave.textContent = 'Confirm note';
   notesCancel.hidden = true;
   notesStatus.textContent = 'Notes are saved on this device.';
 }
 function renderNotes() {
   notesList.replaceChildren();
+  notesList.className = 'notes-list notes-title-list';
   notesCount.textContent = noteItems.length + (noteItems.length === 1 ? ' note' : ' notes');
   if (!noteItems.length) {
     const empty = document.createElement('p');
@@ -190,33 +191,27 @@ function renderNotes() {
     return;
   }
   noteItems.forEach(noteItem => {
-    const card = document.createElement('article');
-    card.className = 'saved-note';
-    const head = document.createElement('div');
-    head.className = 'saved-note-head';
-    const info = document.createElement('div');
-    const title = document.createElement('h4');
-    title.textContent = noteItem.title;
-    const date = document.createElement('time');
-    date.textContent = noteItem.date;
-    info.append(title, date);
-    const actions = document.createElement('div');
-    actions.className = 'saved-note-actions';
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.textContent = 'Edit';
-    edit.addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'note-title-row';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'note-title-open';
+    open.textContent = noteItem.title;
+    open.addEventListener('click', () => {
       editingNoteId = noteItem.id;
       notesTitle.value = noteItem.title;
       notesBody.value = noteItem.body;
-      notesSave.textContent = 'Update note';
+      notesSave.textContent = 'Confirm changes';
       notesCancel.hidden = false;
-      notesStatus.textContent = 'Editing this note.';
-      notesTitle.focus();
+      notesStatus.textContent = 'Opened note. Make changes, then confirm.';
       notesForm.scrollIntoView({behavior:'smooth',block:'start'});
     });
+    const date = document.createElement('time');
+    date.className = 'note-title-date';
+    date.textContent = noteItem.date;
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.className = 'note-title-delete';
     remove.textContent = 'Delete';
     remove.setAttribute('aria-label', 'Delete note ' + noteItem.title);
     remove.addEventListener('click', () => {
@@ -225,12 +220,8 @@ function renderNotes() {
       if (editingNoteId === noteItem.id) resetNoteEditor();
       renderNotes();
     });
-    actions.append(edit, remove);
-    head.append(info, actions);
-    const body = document.createElement('p');
-    body.textContent = noteItem.body;
-    card.append(head, body);
-    notesList.append(card);
+    row.append(open,date,remove);
+    notesList.append(row);
   });
 }
 notesForm.addEventListener('submit', event => {
