@@ -32,15 +32,14 @@ function renderTaskList(list, showDelete) {
   }
   tasks.forEach((task, index) => {
     const li = document.createElement('li');
+    li.dataset.taskIndex = index;
     if (task.done) li.classList.add('done');
     const check = document.createElement('input');
     check.type = 'checkbox';
     check.checked = task.done;
     check.setAttribute('aria-label', 'Mark task complete');
     check.addEventListener('change', () => {
-      tasks[index].done = check.checked;
-      saveTasks();
-      renderTasks();
+      if (check.checked) completeTask(index);
     });
     const label = document.createElement('span');
     label.className = 'task-label';
@@ -61,6 +60,21 @@ function renderTaskList(list, showDelete) {
     }
     list.append(li);
   });
+}
+function completeTask(index) {
+  if (!tasks[index] || tasks[index].done) return;
+  tasks[index].done = true;
+  saveTasks();
+  document.querySelectorAll('[data-task-index="' + index + '"]').forEach(row => {
+    row.classList.add('task-completing');
+    const checkbox = row.querySelector('input[type="checkbox"]');
+    if (checkbox) checkbox.disabled = true;
+  });
+  window.setTimeout(() => {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+  }, 1450);
 }
 function renderTasks() {
   renderTaskList(taskList, false);
