@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "FLOWED",
+  "short_name": "FLOWED",
+  "description": "A calmer way to organize your day.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "assets/flowed-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
