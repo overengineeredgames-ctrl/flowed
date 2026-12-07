@@ -58,6 +58,18 @@
           <article class="panel routine-panel"><div class="panel-head"><div><span class="eyebrow">MAKE SPACE FOR YOU</span><h3>Your flow</h3></div><span class="panel-icon">〰</span></div><div class="routine-row"><span>Water break</span><span class="routine-tag">Coming soon</span></div><div class="routine-row"><span>Rest & recharge</span><span class="routine-tag">Coming soon</span></div></article>
         </div>
         <section id="tasks-page" class="tasks-page" hidden><div class="tasks-page-intro"><span class="eyebrow">STAY ON TRACK</span><h2>Your tasks</h2><p>Add what you need to do, then check each item off as you finish.</p></div><form id="tasks-page-form" class="quick-form"><input id="tasks-page-input" aria-label="New task" placeholder="What needs to get done?" maxlength="100"><button type="submit" aria-label="Add task">+</button></form><ul id="tasks-page-list" class="task-list tasks-page-list"></ul></section>
+        <section id="notes-page" class="notes-page" hidden>
+          <div class="notes-intro"><span class="eyebrow">KEEP THOUGHTS IN ONE PLACE</span><h2>Your notes</h2><p>Capture ideas, reminders, and anything you want to come back to.</p></div>
+          <form id="notes-form" class="notes-form">
+            <label for="notes-title">Note title</label>
+            <input id="notes-title" maxlength="100" placeholder="What is this note about?" required>
+            <label for="notes-body">Your note</label>
+            <textarea id="notes-body" rows="6" maxlength="10000" placeholder="Write your note here…" required></textarea>
+            <div class="notes-form-bottom"><span id="notes-form-status">Notes are saved on this device.</span><div><button id="notes-cancel" type="button" hidden>Cancel edit</button><button id="notes-save" type="submit">Save note</button></div></div>
+          </form>
+          <div class="notes-list-heading"><h3>Saved notes</h3><span id="notes-count">0 notes</span></div>
+          <div id="notes-list" class="notes-list"><p class="notes-empty">Your saved notes will appear here.</p></div>
+        </section>
         <section id="journal-page" class="journal-page" hidden>
           <div class="journal-intro"><span class="eyebrow">A SPACE JUST FOR YOU</span><h2>My Journal</h2><p>Take a moment, collect your thoughts, and write about your day.</p></div>
           <form id="journal-form" class="journal-form">
