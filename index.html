@@ -41,7 +41,7 @@
     <main class="main">
       <header class="topbar">
         <div><span class="eyebrow" id="today-label">YOUR PERSONAL SPACE</span><h1 id="page-title">Good afternoon.</h1></div>
-        <button class="avatar" aria-label="Ms. Foreman profile">MF</button>
+        <button class="avatar" aria-label="Ms. Forman profile">MF</button>
       </header>
       <section id="page-content" class="content">
         <div class="welcome-card">
@@ -55,6 +55,7 @@
           <article class="panel note-panel"><div class="panel-head"><div><span class="eyebrow">QUICK THOUGHTS</span><h3>Notes</h3></div><span class="panel-icon">▤</span></div><textarea id="quick-note" placeholder="Write down a thought…"></textarea><span class="small-muted" id="note-status">Your note saves on this device.</span></article>
           <article class="panel routine-panel"><div class="panel-head"><div><span class="eyebrow">MAKE SPACE FOR YOU</span><h3>Your flow</h3></div><span class="panel-icon">〰</span></div><div class="routine-row"><span>Water break</span><span class="routine-tag">Coming soon</span></div><div class="routine-row"><span>Rest & recharge</span><span class="routine-tag">Coming soon</span></div></article>
         </div>
+        <section id="tasks-page" class="tasks-page" hidden><div class="tasks-page-intro"><span class="eyebrow">STAY ON TRACK</span><h2>Your tasks</h2><p>Add what you need to do, then check each item off as you finish.</p></div><form id="tasks-page-form" class="quick-form"><input id="tasks-page-input" aria-label="New task" placeholder="What needs to get done?" maxlength="100"><button type="submit" aria-label="Add task">+</button></form><ul id="tasks-page-list" class="task-list tasks-page-list"></ul></section>
         <footer>FLOWED <span>·</span> Find your rhythm.</footer>
       </section>
     </main>
