@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="FLOWED — a calmer way to organize your day.">
+  <title>FLOWED</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/flowed-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/flowed-icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="welcome" class="welcome" aria-label="Welcome">
+    <div class="welcome-mark" aria-hidden="true">〰</div>
+    <p>Hello, Ms. Foreman.</p>
+    <span>WELCOME TO FLOWED</span>
+  </div>
+
+  <div id="app" class="app is-hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="FLOWED home"><span class="brand-symbol">〰</span><span>FLOWED</span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="nav">
+        <button class="nav-item active" data-page="home"><span>⌂</span> Home</button>
+        <button class="nav-item" data-page="tasks"><span>✓</span> Tasks</button>
+        <button class="nav-item" data-page="notes"><span>▤</span> Notes</button>
+        <button class="nav-item" data-page="lists"><span>☷</span> Lists</button>
+        <button class="nav-item" data-page="calendar"><span>▦</span> Calendar</button>
+      </nav>
+      <p class="nav-label tools-label">YOUR FLOW</p>
+      <nav class="nav">
+        <button class="nav-item" data-page="health"><span>♡</span> Health flow</button>
+        <button class="nav-item" data-page="workout"><span>◷</span> Workouts</button>
+        <button class="nav-item" data-page="recipes"><span>♧</span> Recipes</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> A little more organized, every day.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow" id="today-label">YOUR PERSONAL SPACE</span><h1 id="page-title">Good afternoon.</h1></div>
+        <button class="avatar" aria-label="Ms. Foreman profile">MF</button>
+      </header>
+      <section id="page-content" class="content">
+        <div class="welcome-card">
+          <div class="welcome-copy"><span class="eyebrow light">A FRESH START</span><h2>Let your day<br>flow smoothly.</h2><p>A little space to plan, pause, and take care of yourself.</p></div>
+          <div class="water-art" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">OVERVIEW</span><h2>Your day at a glance</h2></div><span class="date-pill" id="date-pill"></span></div>
+        <div class="dashboard-grid">
+          <article class="panel task-panel"><div class="panel-head"><div><span class="eyebrow">STAY ON TRACK</span><h3>Tasks</h3></div><span class="panel-icon">✓</span></div><form id="task-form" class="quick-form"><input id="task-input" aria-label="New task" placeholder="Add a task for today…" maxlength="100"><button type="submit" aria-label="Add task">+</button></form><ul id="task-list" class="task-list"><li class="empty-state">Nothing on your list yet. Enjoy the breathing room.</li></ul></article>
+          <article class="panel focus-panel"><div class="panel-head"><div><span class="eyebrow">TAKE A MOMENT</span><h3>A gentle reminder</h3></div><span class="panel-icon">♡</span></div><p class="quote">“You don't have to do everything at once. Just take the next step.”</p><span class="small-muted">A little encouragement from FLOWED</span></article>
+          <article class="panel note-panel"><div class="panel-head"><div><span class="eyebrow">QUICK THOUGHTS</span><h3>Notes</h3></div><span class="panel-icon">▤</span></div><textarea id="quick-note" placeholder="Write down a thought…"></textarea><span class="small-muted" id="note-status">Your note saves on this device.</span></article>
+          <article class="panel routine-panel"><div class="panel-head"><div><span class="eyebrow">MAKE SPACE FOR YOU</span><h3>Your flow</h3></div><span class="panel-icon">〰</span></div><div class="routine-row"><span>Water break</span><span class="routine-tag">Coming soon</span></div><div class="routine-row"><span>Rest & recharge</span><span class="routine-tag">Coming soon</span></div></article>
+        </div>
+        <footer>FLOWED <span>·</span> Find your rhythm.</footer>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
