@@ -31,6 +31,7 @@
         <button class="nav-item" data-page="journal"><span>✎</span> My Journal</button>
         <button class="nav-item" data-page="lists"><span>☷</span> Lists</button>
         <button class="nav-item" data-page="calendar"><span>▦</span> Calendar</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
       </nav>
       <p class="nav-label tools-label">YOUR FLOW</p>
       <nav class="nav">
@@ -89,6 +90,26 @@
           <div class="lists-intro"><span class="eyebrow">KEEP EVERYTHING TOGETHER</span><h2>Your lists</h2><p>Make a list for groceries, school, errands, or anything else.</p></div>
           <form id="new-list-form" class="new-list-form"><input id="new-list-name" maxlength="50" placeholder="Name your new list…" aria-label="New list name" required><button type="submit">Create list</button></form>
           <div id="lists-container" class="lists-container"></div>
+        </section>
+        <section id="calendar-page" class="calendar-page" hidden>
+          <div class="calendar-intro"><span class="eyebrow">YOUR SCHEDULE</span><h2>Calendar</h2><p>Events shared from Ms. Forman’s calendar will appear here. FLOWED only reads this calendar.</p></div>
+          <div class="calendar-feed-toolbar"><span id="calendar-feed-status">No calendar connected yet.</span><button id="calendar-refresh" type="button">Refresh events</button></div>
+          <div id="calendar-events" class="calendar-events"><p class="calendar-empty">Connect a calendar in Settings to see its events here.</p></div>
+        </section>
+        <section id="settings-page" class="settings-page" hidden>
+          <div class="settings-intro"><span class="eyebrow">MAKE FLOWED YOURS</span><h2>Settings</h2><p>Manage your preferences and connected services.</p></div>
+          <article class="settings-card">
+            <div class="settings-card-heading"><span class="settings-icon">▦</span><div><h3>Calendar connection</h3><p>Bring events from an external calendar into FLOWED.</p></div></div>
+            <div class="read-only-note"><strong>Read-only connection</strong><span>FLOWED can display events from this calendar, but it will never edit, delete, or add events to the original calendar.</span></div>
+            <form id="calendar-feed-form" class="calendar-feed-form">
+              <label for="calendar-feed-url">Read-only calendar link</label>
+              <input id="calendar-feed-url" type="url" inputmode="url" placeholder="Paste a calendar .ics link…" autocomplete="url">
+              <p class="settings-help">Use a read-only shared calendar link in .ics format. On iPhone, the calendar owner can create a read-only public link in Apple Calendar’s calendar sharing settings. Anyone with that link may be able to view the events, so only use a link she is comfortable sharing.</p>
+              <div class="settings-actions"><button id="calendar-connect" type="submit">Connect calendar</button><button id="calendar-disconnect" type="button" class="secondary-button">Disconnect</button></div>
+            </form>
+            <p id="calendar-settings-status" class="settings-status" role="status">No calendar link saved.</p>
+            <p class="settings-help">Some calendar providers block websites from reading calendar links directly. If that happens, FLOWED will show an error rather than changing anything in her calendar. Automatic syncing may require a small secure service to relay the read-only feed.</p>
+          </article>
         </section>
         <footer>FLOWED <span>·</span> Find your rhythm.</footer>
       </section>
