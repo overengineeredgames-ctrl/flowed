@@ -270,6 +270,117 @@ notesForm.addEventListener('submit', event => {
 notesCancel.addEventListener('click', resetNoteEditor);
 renderNotes();
 
+
+const listsPage = document.getElementById('lists-page');
+const newListForm = document.getElementById('new-list-form');
+const newListName = document.getElementById('new-list-name');
+const listsContainer = document.getElementById('lists-container');
+let savedLists = [];
+try { savedLists = JSON.parse(localStorage.getItem('flowed-lists') || '[]'); if (!Array.isArray(savedLists)) savedLists = []; } catch { savedLists = []; }
+const makeId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+function saveLists() { localStorage.setItem('flowed-lists', JSON.stringify(savedLists)); }
+function renderLists() {
+  listsContainer.replaceChildren();
+  if (!savedLists.length) {
+    const empty = document.createElement('p');
+    empty.className = 'lists-empty';
+    empty.textContent = 'No lists yet. Create your first list above.';
+    listsContainer.append(empty);
+    return;
+  }
+  savedLists.forEach(list => {
+    const card = document.createElement('article');
+    card.className = 'list-card';
+    const header = document.createElement('div');
+    header.className = 'list-card-header';
+    const heading = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = list.name;
+    const count = document.createElement('span');
+    const remaining = list.items.filter(item => !item.done).length;
+    count.textContent = remaining + ' left · ' + list.items.length + ' total';
+    heading.append(title,count);
+    const deleteList = document.createElement('button');
+    deleteList.type = 'button';
+    deleteList.className = 'list-delete';
+    deleteList.textContent = 'Delete list';
+    deleteList.addEventListener('click', () => {
+      savedLists = savedLists.filter(item => item.id !== list.id);
+      saveLists();
+      renderLists();
+    });
+    header.append(heading,deleteList);
+    const addForm = document.createElement('form');
+    addForm.className = 'list-add-form';
+    const input = document.createElement('input');
+    input.maxLength = 120;
+    input.placeholder = 'Add an item…';
+    input.setAttribute('aria-label','Add an item to ' + list.name);
+    input.required = true;
+    const addButton = document.createElement('button');
+    addButton.type = 'submit';
+    addButton.textContent = '+';
+    addButton.setAttribute('aria-label','Add item');
+    addForm.append(input,addButton);
+    addForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (!value) return;
+      list.items.push({id:makeId(),text:value,done:false});
+      saveLists();
+      renderLists();
+    });
+    const items = document.createElement('ul');
+    items.className = 'list-items';
+    if (!list.items.length) {
+      const emptyItem = document.createElement('li');
+      emptyItem.className = 'list-item-empty';
+      emptyItem.textContent = 'Your items will show up here.';
+      items.append(emptyItem);
+    }
+    list.items.forEach(item => {
+      const row = document.createElement('li');
+      if (item.done) row.classList.add('is-done');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = item.done;
+      check.setAttribute('aria-label','Mark ' + item.text + ' complete');
+      check.addEventListener('change', () => {
+        item.done = check.checked;
+        saveLists();
+        renderLists();
+      });
+      const label = document.createElement('span');
+      label.className = 'list-item-text';
+      label.textContent = item.text;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'list-item-delete';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label','Delete ' + item.text);
+      remove.addEventListener('click', () => {
+        list.items = list.items.filter(entry => entry.id !== item.id);
+        saveLists();
+        renderLists();
+      });
+      row.append(check,label,remove);
+      items.append(row);
+    });
+    card.append(header,addForm,items);
+    listsContainer.append(card);
+  });
+}
+newListForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = newListName.value.trim();
+  if (!name) return;
+  savedLists.unshift({id:makeId(),name,items:[]});
+  saveLists();
+  renderLists();
+  newListForm.reset();
+});
+renderLists();
+
 const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',journal:'My Journal',lists:'Lists',calendar:'Calendar',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item === button));
@@ -278,20 +389,22 @@ document.querySelectorAll('.nav-item').forEach(button => button.addEventListener
   const isTasks = page === 'tasks';
   const isJournal = page === 'journal';
   const isNotes = page === 'notes';
+  const isLists = page === 'lists';
   document.querySelector('.welcome-card').hidden = !isHome;
   document.querySelector('.section-heading').hidden = !isHome;
   document.querySelector('.dashboard-grid').hidden = !isHome;
   document.getElementById('tasks-page').hidden = !isTasks;
   document.getElementById('journal-page').hidden = !isJournal;
   document.getElementById('notes-page').hidden = !isNotes;
+  listsPage.hidden = !isLists;
   const notice = document.getElementById('coming-soon');
-  if (notice) notice.hidden = isHome || isTasks || isJournal || isNotes;
+  if (notice) notice.hidden = isHome || isTasks || isJournal || isNotes || isLists;
   if (isHome) {
     document.getElementById('page-title').textContent = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
     return;
   }
   document.getElementById('page-title').textContent = pageTitles[page];
-  if (!isTasks && !isJournal && !isNotes) {
+  if (!isTasks && !isJournal && !isNotes && !isLists) {
     let comingSoon = document.getElementById('coming-soon');
     if (!comingSoon) {
       comingSoon = document.createElement('div');
