@@ -425,26 +425,15 @@ const googleDisconnectButton = document.getElementById('google-calendar-disconne
 const googleCalendarStatus = document.getElementById('google-calendar-status');
 calendarFeedUrl.value = calendarFeed;
 
-function waitForGoogleIdentity() {
-  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
-  if (googleScriptWaiter) return googleScriptWaiter;
-  googleScriptWaiter = new Promise((resolve, reject) => {
-    const started = Date.now();
-    const check = () => {
-      if (window.google && google.accounts && google.accounts.oauth2) return resolve();
-      if (Date.now() - started > 12000) return reject(new Error('Google sign-in could not load. Check your internet connection and try again.'));
-      window.setTimeout(check, 150);
-    };
-    check();
-  });
-  return googleScriptWaiter;
-}
-async function requestGoogleCalendarAccess() {
+function requestGoogleCalendarAccess() {
+  if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+    googleCalendarStatus.textContent = 'Google sign-in is still loading. Wait a moment, then tap Connect Google Calendar again.';
+    return;
+  }
   googleConnectButton.disabled = true;
   googleCalendarStatus.textContent = 'Opening Google sign-in…';
   try {
-    await waitForGoogleIdentity();
-    googleTokenClient = google.accounts.oauth2.initTokenClient({
+    googleTokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: GOOGLE_CLIENT_ID,
       scope: GOOGLE_CALENDAR_SCOPE,
       callback: async response => {
@@ -457,8 +446,13 @@ async function requestGoogleCalendarAccess() {
         googleDisconnectButton.disabled = false;
         googleConnectButton.textContent = 'Reconnect Google Calendar';
         await loadGoogleCalendarEvents();
+      },
+      error_callback: error => {
+        googleCalendarStatus.textContent = error && error.message ? error.message : 'Google sign-in popup could not open. Check whether your browser blocked it.';
+        googleConnectButton.disabled = false;
       }
     });
+    // Must be called synchronously from the user's click so the browser allows the OAuth popup.
     googleTokenClient.requestAccessToken({prompt:'consent'});
   } catch (error) {
     googleCalendarStatus.textContent = error.message || 'Google sign-in could not start.';
