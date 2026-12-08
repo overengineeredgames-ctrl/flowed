@@ -423,6 +423,23 @@ const GOOGLE_CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly
 const googleConnectButton = document.getElementById('google-calendar-connect');
 const googleDisconnectButton = document.getElementById('google-calendar-disconnect');
 const googleCalendarStatus = document.getElementById('google-calendar-status');
+const firstLoadCalendar = document.getElementById('first-load-calendar');
+const firstLoadGoogleConnect = document.getElementById('first-load-google-connect');
+const firstLoadSkip = document.getElementById('first-load-skip');
+const firstLoadCalendarStatus = document.getElementById('first-load-calendar-status');
+function closeFirstLoadCalendar() {
+  firstLoadCalendar.hidden = true;
+  localStorage.setItem('flowed-calendar-welcome-seen','yes');
+}
+firstLoadSkip.addEventListener('click', closeFirstLoadCalendar);
+firstLoadGoogleConnect.addEventListener('click', () => {
+  requestGoogleCalendarAccess();
+  firstLoadCalendarStatus.textContent = googleCalendarStatus.textContent;
+  const observer = new MutationObserver(() => { firstLoadCalendarStatus.textContent = googleCalendarStatus.textContent; });
+  observer.observe(googleCalendarStatus, {childList:true,subtree:true,characterData:true});
+  window.setTimeout(() => observer.disconnect(), 30000);
+});
+
 calendarFeedUrl.value = calendarFeed;
 
 function requestGoogleCalendarAccess() {
