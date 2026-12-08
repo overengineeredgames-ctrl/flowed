@@ -381,7 +381,135 @@ newListForm.addEventListener('submit', event => {
 });
 renderLists();
 
-const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',journal:'My Journal',lists:'Lists',calendar:'Calendar',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
+
+const calendarPage = document.getElementById('calendar-page');
+const settingsPage = document.getElementById('settings-page');
+const calendarFeedForm = document.getElementById('calendar-feed-form');
+const calendarFeedUrl = document.getElementById('calendar-feed-url');
+const calendarSettingsStatus = document.getElementById('calendar-settings-status');
+const calendarFeedStatus = document.getElementById('calendar-feed-status');
+const calendarEvents = document.getElementById('calendar-events');
+let calendarFeed = localStorage.getItem('flowed-calendar-feed') || '';
+let importedCalendarEvents = [];
+calendarFeedUrl.value = calendarFeed;
+
+function parseCalendarDate(value) {
+  if (!value) return null;
+  const raw = value.trim();
+  const match = raw.match(/^(\\d{4})(\\d{2})(\\d{2})(?:T(\\d{2})(\\d{2})(\\d{2})?(Z|[+-]\\d{4})?)?$/);
+  if (!match) return null;
+  const [,year,month,day,hour='00',minute='00',second='00',zone=''] = match;
+  if (raw.includes('T')) {
+    if (zone === 'Z') return new Date(Date.UTC(+year,+month-1,+day,+hour,+minute,+second));
+    if (/^[+-]\\d{4}$/.test(zone)) {
+      const sign = zone[0] === '+' ? 1 : -1;
+      const offset = sign * (Number(zone.slice(1,3))*60 + Number(zone.slice(3,5)));
+      return new Date(Date.UTC(+year,+month-1,+day,+hour,+minute,+second) - offset*60000);
+    }
+    return new Date(+year,+month-1,+day,+hour,+minute,+second);
+  }
+  return new Date(+year,+month-1,+day);
+}
+function unescapeCalendarText(value='') {
+  return value.replace(/\\n/gi,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
+}
+function parseCalendarFeed(text) {
+  const lines = text.replace(/\\r?\\n[ \\t]/g,'').split(/\\r?\\n/);
+  const events = [];
+  let current = null;
+  for (const line of lines) {
+    if (line === 'BEGIN:VEVENT') { current = {}; continue; }
+    if (line === 'END:VEVENT' && current) {
+      if (current.start && current.summary) events.push({
+        title: unescapeCalendarText(current.summary),
+        start: parseCalendarDate(current.start),
+        end: parseCalendarDate(current.end),
+        location: unescapeCalendarText(current.location || ''),
+        description: unescapeCalendarText(current.description || ''),
+        allDay: !current.start.includes('T')
+      });
+      current = null;
+      continue;
+    }
+    if (!current) continue;
+    const split = line.indexOf(':');
+    if (split < 0) continue;
+    const key = line.slice(0,split).split(';')[0].toUpperCase();
+    const value = line.slice(split+1);
+    if (['DTSTART','DTEND','SUMMARY','LOCATION','DESCRIPTION'].includes(key)) current[key.toLowerCase()] = value;
+  }
+  return events.filter(event => event.start && !Number.isNaN(event.start.getTime())).sort((a,b)=>a.start-b.start);
+}
+function renderCalendarEvents() {
+  calendarEvents.replaceChildren();
+  if (!importedCalendarEvents.length) {
+    const empty = document.createElement('p');
+    empty.className = 'calendar-empty';
+    empty.textContent = calendarFeed ? 'No upcoming events were found in the connected calendar.' : 'Connect a calendar in Settings to see its events here.';
+    calendarEvents.append(empty);
+    return;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const upcoming = importedCalendarEvents.filter(event => !event.end || event.end >= today || event.start >= today);
+  if (!upcoming.length) {
+    const empty = document.createElement('p'); empty.className='calendar-empty'; empty.textContent='No upcoming events were found.'; calendarEvents.append(empty); return;
+  }
+  upcoming.slice(0,100).forEach(event => {
+    const card = document.createElement('article'); card.className='calendar-event-card';
+    const date = document.createElement('time');
+    date.textContent = new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric',...(event.allDay?{}:{hour:'numeric',minute:'2-digit'})}).format(event.start);
+    const title = document.createElement('h3'); title.textContent=event.title;
+    card.append(date,title);
+    if (event.location) { const location=document.createElement('p'); location.className='calendar-event-detail'; location.textContent=event.location; card.append(location); }
+    if (event.description) { const description=document.createElement('p'); description.className='calendar-event-detail'; description.textContent=event.description; card.append(description); }
+    calendarEvents.append(card);
+  });
+}
+async function refreshCalendarFeed() {
+  if (!calendarFeed) { calendarFeedStatus.textContent='No calendar connected.'; renderCalendarEvents(); return; }
+  calendarFeedStatus.textContent='Checking the read-only calendar feed…';
+  try {
+    const response = await fetch(calendarFeed, {cache:'no-store'});
+    if (!response.ok) throw new Error('The calendar provider returned ' + response.status + '.');
+    const body = await response.text();
+    if (!body.includes('BEGIN:VCALENDAR')) throw new Error('That link did not return an iCalendar (.ics) feed.');
+    importedCalendarEvents = parseCalendarFeed(body);
+    calendarFeedStatus.textContent='Read-only calendar loaded · ' + importedCalendarEvents.length + ' event' + (importedCalendarEvents.length===1?'':'s') + ' found.';
+    calendarSettingsStatus.textContent='Calendar link saved. Last checked just now.';
+    renderCalendarEvents();
+  } catch (error) {
+    calendarFeedStatus.textContent='Could not read the calendar feed.';
+    calendarSettingsStatus.textContent='Link saved, but FLOWED could not read it: ' + (error.message.includes('Failed to fetch') ? 'the provider may block browser access (CORS).' : error.message);
+    calendarEvents.replaceChildren();
+    const note=document.createElement('p'); note.className='calendar-empty'; note.textContent='The link is saved, but this calendar provider is not allowing FLOWED to read it directly. A secure read-only connection service will be needed for automatic syncing.'; calendarEvents.append(note);
+  }
+}
+if (calendarFeed) {
+  calendarSettingsStatus.textContent='A read-only calendar link is saved on this device.';
+  refreshCalendarFeed();
+}
+calendarFeedForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const value=calendarFeedUrl.value.trim();
+  if (!value) { calendarSettingsStatus.textContent='Paste a read-only .ics calendar link first.'; return; }
+  let parsed;
+  try { parsed=new URL(value); } catch { calendarSettingsStatus.textContent='Please enter a valid calendar link.'; return; }
+  if (parsed.protocol !== 'https:') { calendarSettingsStatus.textContent='For safety, use an HTTPS calendar link.'; return; }
+  calendarFeed=value;
+  localStorage.setItem('flowed-calendar-feed',calendarFeed);
+  await refreshCalendarFeed();
+});
+document.getElementById('calendar-disconnect').addEventListener('click', () => {
+  calendarFeed=''; importedCalendarEvents=[];
+  localStorage.removeItem('flowed-calendar-feed');
+  calendarFeedUrl.value='';
+  calendarSettingsStatus.textContent='Calendar disconnected. The saved link was removed from this device.';
+  calendarFeedStatus.textContent='No calendar connected.';
+  renderCalendarEvents();
+});
+document.getElementById('calendar-refresh').addEventListener('click',refreshCalendarFeed);
+
+const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',journal:'My Journal',lists:'Lists',calendar:'Calendar',settings:'Settings',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item === button));
   const page = button.dataset.page;
@@ -390,6 +518,8 @@ document.querySelectorAll('.nav-item').forEach(button => button.addEventListener
   const isJournal = page === 'journal';
   const isNotes = page === 'notes';
   const isLists = page === 'lists';
+  const isCalendar = page === 'calendar';
+  const isSettings = page === 'settings';
   document.querySelector('.welcome-card').hidden = !isHome;
   document.querySelector('.section-heading').hidden = !isHome;
   document.querySelector('.dashboard-grid').hidden = !isHome;
@@ -397,14 +527,16 @@ document.querySelectorAll('.nav-item').forEach(button => button.addEventListener
   document.getElementById('journal-page').hidden = !isJournal;
   document.getElementById('notes-page').hidden = !isNotes;
   listsPage.hidden = !isLists;
+  calendarPage.hidden = !isCalendar;
+  settingsPage.hidden = !isSettings;
   const notice = document.getElementById('coming-soon');
-  if (notice) notice.hidden = isHome || isTasks || isJournal || isNotes || isLists;
+  if (notice) notice.hidden = isHome || isTasks || isJournal || isNotes || isLists || isCalendar || isSettings;
   if (isHome) {
     document.getElementById('page-title').textContent = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
     return;
   }
   document.getElementById('page-title').textContent = pageTitles[page];
-  if (!isTasks && !isJournal && !isNotes && !isLists) {
+  if (!isTasks && !isJournal && !isNotes && !isLists && !isCalendar && !isSettings) {
     let comingSoon = document.getElementById('coming-soon');
     if (!comingSoon) {
       comingSoon = document.createElement('div');
