@@ -396,12 +396,12 @@ calendarFeedUrl.value = calendarFeed;
 function parseCalendarDate(value) {
   if (!value) return null;
   const raw = value.trim();
-  const match = raw.match(/^(\\d{4})(\\d{2})(\\d{2})(?:T(\\d{2})(\\d{2})(\\d{2})?(Z|[+-]\\d{4})?)?$/);
+  const match = raw.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z|[+-]\d{4})?)?$/);
   if (!match) return null;
   const [,year,month,day,hour='00',minute='00',second='00',zone=''] = match;
   if (raw.includes('T')) {
     if (zone === 'Z') return new Date(Date.UTC(+year,+month-1,+day,+hour,+minute,+second));
-    if (/^[+-]\\d{4}$/.test(zone)) {
+    if (/^[+-]\d{4}$/.test(zone)) {
       const sign = zone[0] === '+' ? 1 : -1;
       const offset = sign * (Number(zone.slice(1,3))*60 + Number(zone.slice(3,5)));
       return new Date(Date.UTC(+year,+month-1,+day,+hour,+minute,+second) - offset*60000);
@@ -414,7 +414,7 @@ function unescapeCalendarText(value='') {
   return value.replace(/\\n/gi,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
 }
 function parseCalendarFeed(text) {
-  const lines = text.replace(/\\r?\\n[ \\t]/g,'').split(/\\r?\\n/);
+  const lines = text.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);
   const events = [];
   let current = null;
   for (const line of lines) {
