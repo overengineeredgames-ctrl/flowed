@@ -45,7 +45,7 @@
     <main class="main">
       <header class="topbar">
         <div><span class="eyebrow" id="today-label">YOUR PERSONAL SPACE</span><h1 id="page-title">Good afternoon.</h1></div>
-        <button class="avatar" aria-label="Ms. Forman profile">MF</button>
+        <button class="avatar" id="profile-button" type="button" aria-label="Open Ms. Forman profile and settings" aria-haspopup="dialog" aria-expanded="false">MF</button>
       </header>
       <section id="page-content" class="content">
         <div class="welcome-card">
@@ -96,7 +96,18 @@
           <div class="calendar-feed-toolbar"><span id="calendar-feed-status">No calendar connected yet.</span><button id="calendar-refresh" type="button">Refresh events</button></div>
           <div id="calendar-events" class="calendar-events"><p class="calendar-empty">Connect a calendar in Settings to see its events here.</p></div>
         </section>
-        <section id="settings-page" class="settings-page" hidden>
+        <footer>FLOWED <span>·</span> Find your rhythm.</footer>
+      </section>
+    </main>
+
+    <button id="profile-drawer-backdrop" class="profile-drawer-backdrop" type="button" aria-label="Close profile settings" hidden></button>
+    <aside id="profile-drawer" class="profile-drawer" aria-label="Profile and settings" aria-hidden="true">
+      <div class="profile-drawer-header">
+        <div class="profile-identity"><div class="profile-avatar-large">MF</div><div><span class="eyebrow">YOUR PROFILE</span><h2>Ms. Forman</h2><p>Your personal FLOWED space</p></div></div>
+        <button id="profile-drawer-close" class="profile-drawer-close" type="button" aria-label="Close settings">×</button>
+      </div>
+      <div class="profile-drawer-content">
+                <section id="settings-page" class="settings-page" hidden>
           <div class="settings-intro"><span class="eyebrow">MAKE FLOWED YOURS</span><h2>Settings</h2><p>Manage your preferences and connected services.</p></div>
           <article class="settings-card">
             <div class="settings-card-heading"><span class="settings-icon">▦</span><div><h3>Calendar connection</h3><p>Bring events from an external calendar into FLOWED.</p></div></div>
@@ -111,9 +122,8 @@
             <p class="settings-help">Some calendar providers block websites from reading calendar links directly. If that happens, FLOWED will show an error rather than changing anything in her calendar. Automatic syncing may require a small secure service to relay the read-only feed.</p>
           </article>
         </section>
-        <footer>FLOWED <span>·</span> Find your rhythm.</footer>
-      </section>
-    </main>
+      </div>
+    </aside>
   </div>
   <script src="script.js"></script>
 </body>
