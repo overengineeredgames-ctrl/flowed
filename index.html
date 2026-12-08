@@ -109,6 +109,13 @@
       <div class="profile-drawer-content">
                 <section id="settings-page" class="settings-page" hidden>
           <div class="settings-intro"><span class="eyebrow">MAKE FLOWED YOURS</span><h2>Settings</h2><p>Manage your preferences and connected services.</p></div>
+          <article class="settings-card google-calendar-card">
+            <div class="settings-card-heading"><span class="settings-icon">G</span><div><h3>Google Calendar</h3><p>Connect Ms. Forman’s Google Calendar directly.</p></div></div>
+            <div class="read-only-note"><strong>Read-only Google access</strong><span>FLOWED requests permission to view calendar events only. It cannot create, edit, or delete events.</span></div>
+            <div class="settings-actions"><button id="google-calendar-connect" type="button">Connect Google Calendar</button><button id="google-calendar-disconnect" type="button" class="secondary-button" disabled>Disconnect</button></div>
+            <p id="google-calendar-status" class="settings-status" role="status">Google Calendar is not connected.</p>
+            <p class="settings-help">The person who owns the calendar must sign in and approve access. Google access is kept in this browser session; reconnect after closing or refreshing FLOWED.</p>
+          </article>
           <article class="settings-card">
             <div class="settings-card-heading"><span class="settings-icon">▦</span><div><h3>Calendar connection</h3><p>Bring events from an external calendar into FLOWED.</p></div></div>
             <div class="read-only-note"><strong>Read-only connection</strong><span>FLOWED can display events from this calendar, but it will never edit, delete, or add events to the original calendar.</span></div>
@@ -125,6 +132,7 @@
       </div>
     </aside>
   </div>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="script.js"></script>
 </body>
 </html>
