@@ -384,6 +384,29 @@ renderLists();
 
 const calendarPage = document.getElementById('calendar-page');
 const settingsPage = document.getElementById('settings-page');
+const profileButton = document.getElementById('profile-button');
+const profileDrawer = document.getElementById('profile-drawer');
+const profileDrawerBackdrop = document.getElementById('profile-drawer-backdrop');
+function openProfileDrawer() {
+  settingsPage.hidden = false;
+  profileDrawer.classList.add('is-open');
+  profileDrawer.setAttribute('aria-hidden','false');
+  profileDrawerBackdrop.hidden = false;
+  profileButton.setAttribute('aria-expanded','true');
+  document.body.classList.add('drawer-open');
+}
+function closeProfileDrawer() {
+  profileDrawer.classList.remove('is-open');
+  profileDrawer.setAttribute('aria-hidden','true');
+  profileDrawerBackdrop.hidden = true;
+  profileButton.setAttribute('aria-expanded','false');
+  settingsPage.hidden = true;
+  document.body.classList.remove('drawer-open');
+}
+profileButton.addEventListener('click',openProfileDrawer);
+document.getElementById('profile-drawer-close').addEventListener('click',closeProfileDrawer);
+profileDrawerBackdrop.addEventListener('click',closeProfileDrawer);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&profileDrawer.classList.contains('is-open'))closeProfileDrawer();});
 const calendarFeedForm = document.getElementById('calendar-feed-form');
 const calendarFeedUrl = document.getElementById('calendar-feed-url');
 const calendarSettingsStatus = document.getElementById('calendar-settings-status');
@@ -520,6 +543,7 @@ document.querySelectorAll('.nav-item').forEach(button => button.addEventListener
   const isLists = page === 'lists';
   const isCalendar = page === 'calendar';
   const isSettings = page === 'settings';
+  if (isSettings) openProfileDrawer(); else closeProfileDrawer();
   document.querySelector('.welcome-card').hidden = !isHome;
   document.querySelector('.section-heading').hidden = !isHome;
   document.querySelector('.dashboard-grid').hidden = !isHome;
