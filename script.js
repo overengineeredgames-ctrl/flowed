@@ -460,6 +460,7 @@ function requestGoogleCalendarAccess() {
           return;
         }
         googleAccessToken = response.access_token;
+        closeFirstLoadCalendar();
         googleDisconnectButton.disabled = false;
         googleConnectButton.textContent = 'Reconnect Google Calendar';
         await loadGoogleCalendarEvents();
