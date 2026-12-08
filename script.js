@@ -414,7 +414,109 @@ const calendarFeedStatus = document.getElementById('calendar-feed-status');
 const calendarEvents = document.getElementById('calendar-events');
 let calendarFeed = localStorage.getItem('flowed-calendar-feed') || '';
 let importedCalendarEvents = [];
+let googleCalendarEvents = [];
+let googleAccessToken = null;
+let googleTokenClient = null;
+let googleScriptWaiter = null;
+const GOOGLE_CLIENT_ID = "895740139729-f3lofu5mb0pd190k9gm3uis5411ap72u.apps.googleusercontent.com";
+const GOOGLE_CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
+const googleConnectButton = document.getElementById('google-calendar-connect');
+const googleDisconnectButton = document.getElementById('google-calendar-disconnect');
+const googleCalendarStatus = document.getElementById('google-calendar-status');
 calendarFeedUrl.value = calendarFeed;
+
+function waitForGoogleIdentity() {
+  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if (googleScriptWaiter) return googleScriptWaiter;
+  googleScriptWaiter = new Promise((resolve, reject) => {
+    const started = Date.now();
+    const check = () => {
+      if (window.google && google.accounts && google.accounts.oauth2) return resolve();
+      if (Date.now() - started > 12000) return reject(new Error('Google sign-in could not load. Check your internet connection and try again.'));
+      window.setTimeout(check, 150);
+    };
+    check();
+  });
+  return googleScriptWaiter;
+}
+async function requestGoogleCalendarAccess() {
+  googleConnectButton.disabled = true;
+  googleCalendarStatus.textContent = 'Opening Google sign-in…';
+  try {
+    await waitForGoogleIdentity();
+    googleTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GOOGLE_CALENDAR_SCOPE,
+      callback: async response => {
+        if (response.error || !response.access_token) {
+          googleCalendarStatus.textContent = 'Google access was not granted. You can try connecting again.';
+          googleConnectButton.disabled = false;
+          return;
+        }
+        googleAccessToken = response.access_token;
+        googleDisconnectButton.disabled = false;
+        googleConnectButton.textContent = 'Reconnect Google Calendar';
+        await loadGoogleCalendarEvents();
+      }
+    });
+    googleTokenClient.requestAccessToken({prompt:'consent'});
+  } catch (error) {
+    googleCalendarStatus.textContent = error.message || 'Google sign-in could not start.';
+    googleConnectButton.disabled = false;
+  }
+}
+async function loadGoogleCalendarEvents() {
+  if (!googleAccessToken) return;
+  googleCalendarStatus.textContent = 'Reading Google Calendar events…';
+  try {
+    const params = new URLSearchParams({
+      timeMin: new Date().toISOString(),
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: '100'
+    });
+    const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params.toString(), {
+      headers: {Authorization: 'Bearer ' + googleAccessToken}
+    });
+    if (response.status === 401) throw new Error('Google access expired. Tap Reconnect Google Calendar to sign in again.');
+    if (!response.ok) {
+      const details = await response.json().catch(() => ({}));
+      throw new Error(details.error && details.error.message ? details.error.message : 'Google Calendar returned ' + response.status + '.');
+    }
+    const data = await response.json();
+    googleCalendarEvents = (data.items || []).filter(item => item.status !== 'cancelled' && item.start && (item.start.dateTime || item.start.date)).map(item => {
+      const allDay = Boolean(item.start.date);
+      return {
+        title: item.summary || '(Untitled event)',
+        start: allDay ? new Date(item.start.date + 'T00:00:00') : new Date(item.start.dateTime),
+        end: item.end ? (item.end.date ? new Date(item.end.date + 'T00:00:00') : new Date(item.end.dateTime)) : null,
+        location: item.location || '',
+        description: item.description || '',
+        allDay
+      };
+    }).filter(event => !Number.isNaN(event.start.getTime())).sort((a,b) => a.start - b.start);
+    googleCalendarStatus.textContent = 'Google Calendar connected · ' + googleCalendarEvents.length + ' upcoming event' + (googleCalendarEvents.length === 1 ? '' : 's') + ' loaded.';
+    googleConnectButton.disabled = false;
+    renderCalendarEvents();
+  } catch (error) {
+    googleCalendarStatus.textContent = error.message || 'Could not load Google Calendar events.';
+    googleConnectButton.disabled = false;
+    renderCalendarEvents();
+  }
+}
+googleConnectButton.addEventListener('click', requestGoogleCalendarAccess);
+googleDisconnectButton.addEventListener('click', () => {
+  if (googleAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+    google.accounts.oauth2.revoke(googleAccessToken, () => {});
+  }
+  googleAccessToken = null;
+  googleCalendarEvents = [];
+  googleDisconnectButton.disabled = true;
+  googleConnectButton.disabled = false;
+  googleConnectButton.textContent = 'Connect Google Calendar';
+  googleCalendarStatus.textContent = 'Google Calendar disconnected from this session.';
+  renderCalendarEvents();
+});
 
 function parseCalendarDate(value) {
   if (!value) return null;
@@ -465,15 +567,16 @@ function parseCalendarFeed(text) {
 }
 function renderCalendarEvents() {
   calendarEvents.replaceChildren();
-  if (!importedCalendarEvents.length) {
+  const allEvents = [...importedCalendarEvents, ...googleCalendarEvents].sort((a,b) => a.start - b.start);
+  if (!allEvents.length) {
     const empty = document.createElement('p');
     empty.className = 'calendar-empty';
-    empty.textContent = calendarFeed ? 'No upcoming events were found in the connected calendar.' : 'Connect a calendar in Settings to see its events here.';
+    empty.textContent = (calendarFeed || googleAccessToken) ? 'No upcoming events were found in the connected calendar.' : 'Connect a calendar in Settings to see its events here.';
     calendarEvents.append(empty);
     return;
   }
   const today = new Date(); today.setHours(0,0,0,0);
-  const upcoming = importedCalendarEvents.filter(event => !event.end || event.end >= today || event.start >= today);
+  const upcoming = allEvents.filter(event => !event.end || event.end >= today || event.start >= today);
   if (!upcoming.length) {
     const empty = document.createElement('p'); empty.className='calendar-empty'; empty.textContent='No upcoming events were found.'; calendarEvents.append(empty); return;
   }
@@ -530,7 +633,10 @@ document.getElementById('calendar-disconnect').addEventListener('click', () => {
   calendarFeedStatus.textContent='No calendar connected.';
   renderCalendarEvents();
 });
-document.getElementById('calendar-refresh').addEventListener('click',refreshCalendarFeed);
+document.getElementById('calendar-refresh').addEventListener('click', () => {
+  refreshCalendarFeed();
+  if (googleAccessToken) loadGoogleCalendarEvents();
+});
 
 const pageTitles={home:'Your day at a glance',tasks:'Tasks',notes:'Notes',journal:'My Journal',lists:'Lists',calendar:'Calendar',settings:'Settings',health:'Health flow',workout:'Workouts',recipes:'Recipes'};
 document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
