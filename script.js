@@ -224,8 +224,8 @@ function renderNotes() {
 const homeNoteForm = document.getElementById('home-note-form');
 const homeNoteTitle = document.getElementById('home-note-title');
 const homeNoteBody = document.getElementById('quick-note');
-homeNoteForm.addEventListener('submit', event => {
-  event.preventDefault();
+function saveHomeNote(event) {
+  if (event) event.preventDefault();
   const title = homeNoteTitle.value.trim();
   const body = homeNoteBody.value.trim();
   if (!title || !body) return;
@@ -239,7 +239,9 @@ homeNoteForm.addEventListener('submit', event => {
   renderNotes();
   homeNoteForm.reset();
   document.getElementById('note-status').textContent = 'Note saved. Find it in the Notes tab.';
-});
+}
+homeNoteForm.addEventListener('submit', saveHomeNote);
+document.getElementById('home-note-confirm').addEventListener('click', saveHomeNote);
 
 notesForm.addEventListener('submit', event => {
   event.preventDefault();
