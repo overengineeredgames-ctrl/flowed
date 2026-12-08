@@ -39,7 +39,7 @@
 .profile-identity p{font-size:11px;color:#888;margin:0}
 .profile-drawer-close{width:34px;height:34px;border:1px solid #444;border-radius:9px;background:#222;color:#ddd;font-size:23px;line-height:1;cursor:pointer}
 .profile-drawer-content{padding-top:8px}
-.profile-drawer .settings-page{display:block!important;max-width:none;margin:0}
+.profile-drawer .settings-page{max-width:none;margin:0}
 .profile-drawer .settings-intro h2{display:none}
 .profile-drawer .settings-intro p{margin-top:8px}
 .profile-drawer .settings-card{max-width:none;margin:18px 0 0;padding:18px}
