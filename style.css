@@ -47,3 +47,6 @@
 body.drawer-open{overflow:hidden}
 @media(max-width:520px){.profile-drawer{padding:20px 16px 28px}.profile-drawer .settings-card{padding:15px}}
 @media(prefers-reduced-motion:reduce){.profile-drawer{transition:none}}
+
+/* Google Calendar read-only connection */
+.google-calendar-card .settings-actions{margin:16px 0 0}.google-calendar-card button:disabled{opacity:.45;cursor:not-allowed}.google-calendar-card .settings-card-heading .settings-icon{font-weight:700}
